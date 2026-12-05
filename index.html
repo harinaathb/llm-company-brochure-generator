@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brochure Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --desk: #E6EAF2;
+    --panel: #F6F8FC;
+    --sheet: #FFFFFF;
+    --ink: #151A2D;
+    --muted: #5B6479;
+    --line: #CFD6E4;
+    --accent: #2B44E6;
+    --accent-hover: #1F34C2;
+    --accent-ink: #FFFFFF;
+    --ok: #0E8F7E;
+    --err: #B3261E;
+    --err-bg: #FDECEA;
+    --ui: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--desk);
+    color: var(--ink);
+    font-family: var(--ui);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    max-width: 1320px; margin: 0 auto; padding: 20px 28px 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+  .brand svg { display: block; }
+  .topnote { color: var(--muted); font-size: 13px; text-align: right; }
+
+  /* ---------- Layout ---------- */
+  .layout {
+    display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 28px;
+    max-width: 1320px; margin: 0 auto; padding: 24px 28px 64px; align-items: start;
+  }
+  .rail {
+    position: sticky; top: 20px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px;
+  }
+  .rail h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: -0.015em; line-height: 1.25; }
+  .rail .lede { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+
+  /* ---------- Form ---------- */
+  .field { margin-bottom: 16px; }
+  .field > label, .field > .label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .hint { color: var(--muted); font-size: 12.5px; margin-top: 5px; }
+
+  input[type="text"], input[type="password"], input[type="url"], select {
+    width: 100%; padding: 10px 12px; font: inherit; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:hover, select:hover { border-color: #AEB8CE; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(43,68,230,.16); }
+  input::placeholder { color: #8B94A9; }
+
+  .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #E9EDF5; border-radius: 10px; }
+  .segmented input { position: absolute; opacity: 0; pointer-events: none; }
+  .segmented label {
+    display: block; text-align: center; padding: 8px 10px; border-radius: 7px; cursor: pointer;
+    font-weight: 600; font-size: 14px; color: var(--muted); transition: background .15s, color .15s, box-shadow .15s;
+  }
+  .segmented input:checked + label { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(21,26,45,.14); }
+  .segmented input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .key-wrap { position: relative; }
+  .key-wrap input { padding-right: 62px; }
+  .key-toggle {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    background: none; border: 0; padding: 4px 8px; border-radius: 6px; cursor: pointer;
+    font: inherit; font-size: 12.5px; font-weight: 600; color: var(--accent);
+  }
+  .key-toggle:hover { background: rgba(43,68,230,.08); }
+
+  #customModelWrap { margin-top: 8px; display: none; }
+
+  .tone { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tone input { position: absolute; opacity: 0; pointer-events: none; }
+  .tone label {
+    display: block; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff;
+    cursor: pointer; font-size: 13.5px; font-weight: 600; transition: border-color .15s, background .15s;
+  }
+  .tone label span { display: block; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+  .tone input:checked + label { border-color: var(--accent); background: #F0F3FF; }
+  .tone input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .btn {
+    width: 100%; margin-top: 8px; padding: 12px 16px; font: inherit; font-weight: 700; font-size: 15px;
+    color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 9px; cursor: pointer;
+    transition: background .15s, transform .1s;
+  }
+  .btn:hover { background: var(--accent-hover); }
+  .btn:active { transform: translateY(1px); }
+  .btn.stop { background: #fff; color: var(--err); border: 1px solid #E7B9B5; }
+  .btn.stop:hover { background: var(--err-bg); }
+
+  /* ---------- Stage ---------- */
+  .stage { min-width: 0; }
+
+  .steps { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .steps li {
+    position: relative; padding-top: 12px; font-size: 13px; color: var(--muted); font-weight: 500;
+    transition: color .2s;
+  }
+  .steps li::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 3px; background: var(--line);
+  }
+  .steps li::after {
+    content: ""; position: absolute; top: 0; left: 0; height: 3px; border-radius: 3px; background: var(--accent);
+    width: 0; transition: width .5s cubic-bezier(.2,.7,.2,1);
+  }
+  .steps li.active { color: var(--ink); font-weight: 600; }
+  .steps li.active::after { width: 45%; }
+  .steps li.done { color: var(--ink); }
+  .steps li.done::after { width: 100%; background: var(--ok); }
+  .status-line { min-height: 22px; margin: -6px 0 14px; color: var(--muted); font-size: 13.5px; }
+
+  .sheet-wrap { position: relative; }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; min-height: 36px; }
+  .toolbar .title { font-weight: 600; font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tools { display: flex; gap: 8px; }
+  .tool {
+    font: inherit; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 8px; cursor: pointer;
+    background: var(--panel); color: var(--ink); border: 1px solid var(--line); transition: background .15s, border-color .15s;
+  }
+  .tool:hover:not(:disabled) { background: #fff; border-color: #AEB8CE; }
+  .tool:disabled { opacity: .45; cursor: not-allowed; }
+
+  .sheet {
+    background: var(--sheet); border: 1px solid var(--line); border-radius: 6px;
+    box-shadow: 0 1px 0 rgba(21,26,45,.04), 0 18px 40px -18px rgba(21,26,45,.25);
+    padding: 64px 72px 80px; min-height: 68vh;
+  }
+
+  .empty { max-width: 46ch; margin: 8vh auto 0; text-align: center; color: var(--muted); }
+  .empty h2 { font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.2; color: var(--ink); margin: 0 0 10px; letter-spacing: -0.01em; }
+  .empty p { margin: 0; font-size: 15px; }
+
+  .error {
+    max-width: 60ch; margin: 6vh auto 0; padding: 16px 18px; border-radius: 10px;
+    background: var(--err-bg); border: 1px solid #F1C3BF; color: #6E1712;
+  }
+  .error strong { display: block; margin-bottom: 4px; color: var(--err); }
+  .error p { margin: 0; overflow-wrap: anywhere; }
+
+  /* ---------- Brochure typography ---------- */
+  .prose { max-width: 68ch; margin: 0 auto; font-family: var(--serif); font-size: 18.5px; line-height: 1.7; }
+  .prose > :first-child { margin-top: 0; }
+  .prose h1 { font-size: 40px; line-height: 1.12; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 .5em; }
+  .prose h2 { font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -0.012em; margin: 1.8em 0 .5em; }
+  .prose h3 { font-size: 21px; line-height: 1.3; font-weight: 600; margin: 1.5em 0 .35em; }
+  .prose p { margin: 0 0 1em; }
+  .prose ul, .prose ol { margin: 0 0 1.1em; padding-left: 1.3em; }
+  .prose li { margin-bottom: .35em; }
+  .prose a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .prose a:hover { color: var(--accent-hover); }
+  .prose blockquote { margin: 1.2em 0; padding: 0 0 0 1.1em; border-left: 3px solid var(--line); color: var(--muted); font-style: italic; }
+  .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  .prose strong { font-weight: 600; }
+  .prose table { border-collapse: collapse; width: 100%; font-size: 16px; margin: 0 0 1.2em; display: block; overflow-x: auto; }
+  .prose th, .prose td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  .prose code { font-size: .85em; background: #EEF1F8; padding: 1px 5px; border-radius: 4px; }
+
+  .caret {
+    display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -0.15em;
+    background: var(--accent); animation: blink 1s steps(2, start) infinite;
+  }
+  @keyframes blink { to { visibility: hidden; } }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+    background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 9px; font-size: 14px; font-weight: 500;
+  }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; }
+    .rail { position: static; }
+    .topnote { display: none; }
+  }
+  @media (max-width: 640px) {
+    .topbar, .layout { padding-left: 16px; padding-right: 16px; }
+    .sheet { padding: 32px 22px 48px; }
+    .prose { font-size: 17px; }
+    .prose h1 { font-size: 30px; }
+    .prose h2 { font-size: 23px; }
+    .steps { grid-template-columns: 1fr 1fr; row-gap: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .topbar, .rail, .steps, .status-line, .toolbar { display: none !important; }
+    .layout { display: block; padding: 0; }
+    .sheet { border: 0; box-shadow: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <rect x="3" y="2" width="16" height="22" rx="2.5" fill="#2B44E6"/>
+      <rect x="7" y="6" width="8" height="2" rx="1" fill="#fff"/>
+      <rect x="7" y="10" width="8" height="2" rx="1" fill="#fff" opacity=".7"/>
+      <rect x="7" y="14" width="5" height="2" rx="1" fill="#fff" opacity=".7"/>
+      <rect x="13" y="12" width="11" height="12" rx="2.5" fill="#151A2D"/>
+    </svg>
+    Brochure Studio
+  </div>
+  <div class="topnote">Your API key is sent only to the local server and is never stored.</div>
+</header>
+
+<main class="layout">
+  <aside class="rail" id="rail">
+    <h1>Create a company brochure</h1>
+    <p class="lede">Enter a website and pick your AI provider. The brochure is written live on the right.</p>
+
+    <form id="form" autocomplete="off" novalidate>
+      <div class="field">
+        <span class="label" id="providerLabel">AI provider</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="providerLabel">
+          <input type="radio" name="provider" id="p-openai" value="openai" checked>
+          <label for="p-openai">OpenAI</label>
+          <input type="radio" name="provider" id="p-gemini" value="gemini">
+          <label for="p-gemini">Gemini</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="apiKey">API key</label>
+        <div class="key-wrap">
+          <input type="password" id="apiKey" placeholder="Paste your API key" spellcheck="false" autocapitalize="off" required>
+          <button type="button" class="key-toggle" id="keyToggle" aria-label="Show API key">Show</button>
+        </div>
+        <div class="hint" id="keyHint">Starts with sk- for OpenAI.</div>
+      </div>
+
+      <div class="field">
+        <label for="model">Model</label>
+        <select id="model"></select>
+        <div id="customModelWrap">
+          <input type="text" id="customModel" placeholder="Enter a model name" spellcheck="false" autocapitalize="off" aria-label="Custom model name">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="company">Company name</label>
+        <input type="text" id="company" placeholder="Hugging Face" required>
+      </div>
+
+      <div class="field">
+        <label for="url">Website</label>
+        <input type="url" id="url" placeholder="https://huggingface.co" required>
+      </div>
+
+      <div class="field">
+        <span class="label" id="toneLabel">Tone</span>
+        <div class="tone" role="radiogroup" aria-labelledby="toneLabel">
+          <input type="radio" name="tone" id="t-pro" value="professional" checked>
+          <label for="t-pro">Professional<span>For investors and clients</span></label>
+          <input type="radio" name="tone" id="t-fun" value="humorous">
+          <label for="t-fun">Humorous<span>Witty and relaxed</span></label>
+        </div>
+      </div>
+
+      <button type="submit" class="btn" id="submitBtn">Generate brochure</button>
+    </form>
+  </aside>
+
+  <section class="stage" id="stage" aria-live="polite">
+    <ol class="steps" id="steps">
+      <li data-stage="landing">Read landing page</li>
+      <li data-stage="pick">Choose pages</li>
+      <li data-stage="pages">Read those pages</li>
+      <li data-stage="write">Write brochure</li>
+    </ol>
+    <div class="status-line" id="statusLine"></div>
+
+    <div class="sheet-wrap">
+      <div class="toolbar">
+        <div class="title" id="docTitle">Brochure</div>
+        <div class="tools">
+          <button type="button" class="tool" id="copyBtn" disabled>Copy markdown</button>
+          <button type="button" class="tool" id="downloadBtn" disabled>Download .md</button>
+          <button type="button" class="tool" id="printBtn" disabled>Print / PDF</button>
+        </div>
+      </div>
+      <article class="sheet" id="sheet">
+        <div class="empty" id="empty">
+          <h2>Your brochure will appear here</h2>
+          <p>Fill in the form and select Generate brochure. Text streams in as the model writes it.</p>
+        </div>
+        <div class="prose" id="out" hidden></div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script>
+(() => {
+  // When opened via http://127.0.0.1:8000 the API is same-origin.
+  // When index.html is opened straight from disk, point at the local server.
+  const API = location.protocol === "file:" ? "http://127.0.0.1:8000" : "";
+
+  const FALLBACK_MODELS = {
+    openai: ["gpt-5-nano", "gpt-5-mini", "gpt-5", "gpt-4.1-mini", "gpt-4o-mini"],
+    gemini: ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-3.5-flash-lite"]
+  };
+  const KEY_HINTS = {
+    openai: "Starts with sk- for OpenAI.",
+    gemini: "Create a Gemini key in Google AI Studio."
+  };
+  const CUSTOM = "__custom__";
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const $ = (id) => document.getElementById(id);
+  const form = $("form"), submitBtn = $("submitBtn"), modelSel = $("model");
+  const customWrap = $("customModelWrap"), customModel = $("customModel");
+  const out = $("out"), empty = $("empty"), sheet = $("sheet");
+  const stepEls = [...document.querySelectorAll("#steps li")];
+  const statusLine = $("statusLine"), docTitle = $("docTitle");
+  const copyBtn = $("copyBtn"), downloadBtn = $("downloadBtn"), printBtn = $("printBtn");
+
+  let models = { ...FALLBACK_MODELS };
+  let controller = null;
+  let running = false;
+  let text = "";
+  let renderQueued = false;
+
+  // ---------- Markdown rendering (sanitized) ----------
+  marked.setOptions({ gfm: true, breaks: false });
+  DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+    if (node.tagName === "A") {
+      node.setAttribute("target", "_blank");
+      node.setAttribute("rel", "noopener noreferrer");
+    }
+  });
+
+  function render(final = false) {
+    const nearBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 140;
+    out.innerHTML = DOMPurify.sanitize(marked.parse(text));
+    if (!final) {
+      let target = out.lastElementChild;
+      while (target && target.lastElementChild && /^(UL|OL|LI|BLOCKQUOTE)$/.test(target.tagName)) {
+        target = target.lastElementChild;
+      }
+      const caret = document.createElement("span");
+      caret.className = "caret";
+      (target || out).appendChild(caret);
+    }
+    if (nearBottom && !final) window.scrollTo({ top: document.body.scrollHeight });
+  }
+  function queueRender() {
+    if (renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(() => { renderQueued = false; render(false); });
+  }
+
+  // ---------- Provider + model controls ----------
+  const provider = () => form.elements.provider.value;
+
+  function fillModels() {
+    const list = models[provider()] || [];
+    modelSel.innerHTML = "";
+    list.forEach((m) => modelSel.add(new Option(m, m)));
+    modelSel.add(new Option("Other model...", CUSTOM));
+    syncCustom();
+    $("keyHint").textContent = KEY_HINTS[provider()];
+  }
+  function syncCustom() {
+    const isCustom = modelSel.value === CUSTOM;
+    customWrap.style.display = isCustom ? "block" : "none";
+    if (isCustom) customModel.focus();
+  }
+  const chosenModel = () => (modelSel.value === CUSTOM ? customModel.value.trim() : modelSel.value);
+
+  form.querySelectorAll('input[name="provider"]').forEach((r) => r.addEventListener("change", fillModels));
+  modelSel.addEventListener("change", syncCustom);
+
+  $("keyToggle").addEventListener("click", (e) => {
+    const input = $("apiKey");
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    e.currentTarget.textContent = show ? "Hide" : "Show";
+    e.currentTarget.setAttribute("aria-label", show ? "Hide API key" : "Show API key");
+  });
+
+  fetch(`${API}/api/providers`)
+    .then((r) => (r.ok ? r.json() : Promise.reject()))
+    .then((data) => { models = { ...FALLBACK_MODELS, ...data }; fillModels(); })
+    .catch(() => {});
+  fillModels();
+
+  // ---------- Progress UI ----------
+  const STAGES = ["landing", "pick", "pages", "write"];
+
+  function setStage(stage) {
+    const idx = STAGES.indexOf(stage);
+    stepEls.forEach((el, i) => {
+      el.classList.toggle("done", i < idx);
+      el.classList.toggle("active", i === idx);
+    });
+  }
+  function finishSteps() {
+    stepEls.forEach((el) => { el.classList.remove("active"); el.classList.add("done"); });
+  }
+  function resetSteps() {
+    stepEls.forEach((el) => el.classList.remove("active", "done"));
+    statusLine.textContent = "";
+  }
+
+  function setRunning(isRunning) {
+    running = isRunning;
+    submitBtn.textContent = isRunning ? "Stop" : "Generate brochure";
+    submitBtn.classList.toggle("stop", isRunning);
+    const lock = isRunning;
+    form.querySelectorAll("input, select").forEach((el) => { el.disabled = lock; });
+  }
+  function setActionsEnabled(on) {
+    copyBtn.disabled = downloadBtn.disabled = printBtn.disabled = !on;
+  }
+
+  function showError(message) {
+    empty.hidden = true;
+    out.hidden = false;
+    out.innerHTML = "";
+    const box = document.createElement("div");
+    box.className = "error";
+    box.setAttribute("role", "alert");
+    const h = document.createElement("strong");
+    h.textContent = "The brochure couldn't be generated";
+    const p = document.createElement("p");
+    p.textContent = message || "Something went wrong. Check your key, model and website address, then try again.";
+    box.append(h, p);
+    out.appendChild(box);
+    if (window.gsap) gsap.from(box, { y: 8, opacity: 0, duration: reduceMotion ? 0 : 0.3 });
+  }
+
+  function toast(message) {
+    const t = $("toast");
+    t.textContent = message;
+    if (!window.gsap) return;
+    gsap.killTweensOf(t);
+    gsap.timeline()
+      .to(t, { opacity: 1, y: 0, duration: reduceMotion ? 0 : 0.25 })
+      .to(t, { opacity: 0, y: 20, duration: reduceMotion ? 0 : 0.25, delay: 1.6 });
+  }
+
+  // ---------- Streaming ----------
+  function handleEvent(ev) {
+    switch (ev.type) {
+      case "status":
+        setStage(ev.stage);
+        statusLine.textContent = ev.message + "...";
+        break;
+      case "token":
+        if (!text) {
+          setStage("write");
+          statusLine.textContent = "Writing the brochure...";
+          empty.hidden = true;
+          out.hidden = false;
+        }
+        text += ev.content;
+        queueRender();
+        break;
+      case "done":
+        streamEnded = true;
+        finishSteps();
+        statusLine.textContent = "Brochure ready.";
+        break;
+      case "error":
+        streamErrored = true;
+        errorMessage = ev.message;
+        break;
+    }
+  }
+  let streamEnded = false, streamErrored = false, errorMessage = "";
+
+  async function generate() {
+    const payload = {
+      provider: provider(),
+      api_key: $("apiKey").value.trim(),
+      model: chosenModel(),
+      company_name: $("company").value.trim(),
+      url: $("url").value.trim(),
+      tone: form.elements.tone.value
+    };
+
+    const missing = !payload.api_key ? "Enter your API key."
+      : !payload.model ? "Choose or enter a model."
+      : !payload.company_name ? "Enter the company name."
+      : !/^https?:\/\//i.test(payload.url) ? "Enter the website address, starting with http:// or https://"
+      : "";
+    if (missing) { resetSteps(); setActionsEnabled(false); showError(missing); return; }
+
+    text = ""; streamEnded = false; streamErrored = false; errorMessage = "";
+    out.innerHTML = ""; out.hidden = true; empty.hidden = true;
+    resetSteps(); setActionsEnabled(false);
+    docTitle.textContent = `${payload.company_name} brochure`;
+    setRunning(true);
+    controller = new AbortController();
+
+    try {
+      const res = await fetch(`${API}/api/brochure/stream`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      if (!res.ok || !res.body) throw new Error(`The server returned an error (${res.status}).`);
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const parts = buffer.split("\n\n");
+        buffer = parts.pop();
+        for (const part of parts) {
+          const line = part.split("\n").find((l) => l.startsWith("data: "));
+          if (!line) continue;
+          try { handleEvent(JSON.parse(line.slice(6))); } catch (_) { /* ignore malformed chunk */ }
+        }
+      }
+      if (buffer.trim()) {
+        const line = buffer.split("\n").find((l) => l.startsWith("data: "));
+        if (line) {
+          try { handleEvent(JSON.parse(line.slice(6))); } catch (_) { /* ignore malformed chunk */ }
+        }
+      }
+
+      if (streamErrored) {
+        resetSteps();
+        showError(errorMessage);
+      } else {
+        render(true);
+        if (text) setActionsEnabled(true);
+        if (streamEnded && !reduceMotion && window.gsap) {
+          gsap.fromTo(sheet, { boxShadow: "0 0 0 0 rgba(14,143,124,.45)" },
+            { boxShadow: "0 0 0 10px rgba(14,143,124,0)", duration: 0.9, ease: "power2.out", clearProps: "boxShadow" });
+        }
+      }
+    } catch (err) {
+      if (err.name === "AbortError") {
+        resetSteps();
+        statusLine.textContent = "Stopped.";
+        if (text) { render(true); setActionsEnabled(true); }
+        else { empty.hidden = false; out.hidden = true; }
+      } else {
+        resetSteps();
+        const offline = err instanceof TypeError;
+        showError(offline
+          ? "Can't reach the server. Start it with: python brochure_generator.py"
+          : err.message);
+      }
+    } finally {
+      setRunning(false);
+      controller = null;
+    }
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (running) { controller && controller.abort(); return; }
+    generate();
+  });
+  // The Stop state must stay clickable even though inputs are disabled
+  submitBtn.addEventListener("click", (e) => {
+    if (running) { e.preventDefault(); controller && controller.abort(); }
+  });
+
+  // ---------- Output actions ----------
+  copyBtn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(text); toast("Markdown copied"); }
+    catch (_) { toast("Couldn't copy. Select the text and copy it manually."); }
+  });
+  downloadBtn.addEventListener("click", () => {
+    const name = ($("company").value.trim() || "company").replace(/[^\w-]+/g, "_").toLowerCase();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
+    a.download = `${name}_brochure.md`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("Downloaded");
+  });
+  printBtn.addEventListener("click", () => window.print());
+
+  // ---------- Page-load entrance (one orchestrated moment) ----------
+  if (!reduceMotion && window.gsap) {
+    const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+    tl.from("#topbar", { opacity: 0, y: -12, duration: 0.5 })
+      .from("#rail", { opacity: 0, x: -24, duration: 0.6 }, "-=0.25")
+      .from("#sheet", { opacity: 0, y: 28, duration: 0.7 }, "-=0.45")
+      .from("#steps li", { opacity: 0, y: 8, duration: 0.4, stagger: 0.07 }, "-=0.4");
+  }
+})();
+</script>
+</body>
+</html>
